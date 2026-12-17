@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useAuth  } from "../context/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 
 export default function Auth() {
-  const [mode, setMode] = useState("signup");
+  const location = useLocation();
+  const [mode, setMode] = useState(location.state?.mode ?? "signup");
   const [error, setError] = useState(null);
+  const [successMessage, setSuccessMessage] = useState(null);
 
   const navigate = useNavigate()
 
-  const { signUp, login } = useAuth();
+  const { signUp, login, logout } = useAuth();
   function getUser() {
 
   }
@@ -23,17 +25,28 @@ export default function Auth() {
 
   function onSubmit(data) {
     setError(null);
-    let result;
-    if (mode === "signup") {
-      result = signUp(data.email, data.password);
-    } else {
-      result = login(data.email, data.password);
-    }
+    setSuccessMessage(null);
 
-    if (result.success) {
-      navigate("/")
+    if (mode === "signup") {
+      const result = signUp(data.email, data.password);
+
+      if (result.success) {
+        // signUp() logs the new user in automatically; sign them back out
+        // so switching to the login form below is a real login, not a no-op.
+        logout();
+        setMode("login");
+        setSuccessMessage("Account created! Please log in.");
+      } else {
+        setError(result.error);
+      }
     } else {
-      setError(result.error);
+      const result = login(data.email, data.password);
+
+      if (result.success) {
+        navigate("/");
+      } else {
+        setError(result.error);
+      }
     }
   }
   return (
@@ -45,6 +58,9 @@ export default function Auth() {
           </h1>
           <form className="auth-form" onSubmit={handleSubmit(onSubmit)}>
             {error && <div className="error-message">{error}</div>}
+            {successMessage && (
+              <div className="success-message">{successMessage}</div>
+            )}
             <div className="form-group">
               <label className="form-label" htmlFor="email">
                 Email
@@ -92,7 +108,14 @@ export default function Auth() {
             {mode === "signup" ? (
               <p>
                 Already have an account?{" "}
-                <span className="auth-link" onClick={() => setMode("login")}>
+                <span
+                  className="auth-link"
+                  onClick={() => {
+                    setMode("login");
+                    setError(null);
+                    setSuccessMessage(null);
+                  }}
+                >
                   Login
                 </span>
               </p>
@@ -100,7 +123,14 @@ export default function Auth() {
               <p>
                 {" "}
                 Don't have an account?{" "}
-                <span className="auth-link" onClick={() => setMode("signup")}>
+                <span
+                  className="auth-link"
+                  onClick={() => {
+                    setMode("signup");
+                    setError(null);
+                    setSuccessMessage(null);
+                  }}
+                >
                   {" "}
                   Sign up
                 </span>
