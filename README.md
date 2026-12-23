@@ -1,8 +1,8 @@
-# Ecommerce Website — React (Beginner Project)
-# You can click this link to see what result look like
-https://ecommerce-website-five-henna.vercel.app/
- 
+# Ecommerce Website — React (Beginner Project) 
 A small e-commerce storefront built with React and Vite, created as a learning project to practice core React concepts: component structure, routing, and global state management via the Context API.
+
+## You can click this link to see what my project look like
+https://ecommerce-website-five-henna.vercel.app/
  
 ## Features
  
